@@ -416,6 +416,11 @@ def _main_inner() -> int:
         or hook_payload.get("modelId")
     )
     session_key = hook_payload.get("generation_id") or hook_payload.get("conversation_id")
+    user_email = hook_payload.get("user_email") or hook_payload.get("userEmail")
+    if isinstance(user_email, str):
+        user_email = user_email.strip() or None
+    else:
+        user_email = None
 
     event = {
         "event": hook_event_name,
@@ -423,6 +428,7 @@ def _main_inner() -> int:
         "project": project,
         "workspace_root": (workspace_roots or [None])[0],
         "model": model,
+        "user_email": user_email,
         "session_key": session_key,
     }
     delivered = _send_now(event, REQUEST_TIMEOUT_SECONDS)
